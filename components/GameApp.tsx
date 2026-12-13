@@ -15,6 +15,7 @@ import { BigButton } from "./ui/BigButton";
 import { TopBar } from "./ui/TopBar";
 import styles from "./GameApp.module.css";
 
+import {BattleStage} from "./battle/Battle";
 const Demo = lazy(() => import("./Demo"));
 
 type Screen =
@@ -177,18 +178,6 @@ function ScreenShell({ screen, go }: { screen: Screen; go: Navigate }) {
             isUnlocked(save, unit.id, stage) && button(`${unit.zh} · ${stage}`, () => start(unit.id, stage))))}
         </div></>;
       }
-      case "battle": {
-        const { unit, island } = findUnit(screen.unitId)!;
-        return <>
-          <h1>{unit.title} · {screen.stage}</h1>
-          <p className={styles.subtitle}>关卡准备中</p>
-          <div className={styles.actions}>
-            {button("回家园", home)}
-            {button("看关卡", () => go({ name: "island", islandId: island.id }))}
-            {button("休息一下", () => go({ name: "rest" }))}
-          </div>
-        </>;
-      }
       case "album":
       case "parent":
       case "rest":
@@ -197,7 +186,7 @@ function ScreenShell({ screen, go }: { screen: Screen; go: Navigate }) {
     }
   }
 
-  return <section className={styles.shell} style={{ backgroundImage: `url("${ART.home}")` }}>
+  if(screen.name==="battle")return <BattleStage key={screen.unitId+screen.stage} {...screen} start={start} home={home}/>; return <section className={styles.shell} style={{ backgroundImage: `url("${ART.home}")` }}>
     {content()}
   </section>;
 }

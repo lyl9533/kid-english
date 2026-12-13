@@ -34,7 +34,7 @@
 }
 
 .outfit { top: -9%; font-size: 30cqw; }
-.tongue { top: 51%; font-size: 21cqw; animation: tease 1s both; }
+.tongue { top: 2%; left: 85%; background:white; border-radius:50%; font-size: 21cqw; animation: tease 1s both; }
 @keyframes tease {
   from, to { transform: scale(0); }
   24%, 78% { transform: scale(1); }

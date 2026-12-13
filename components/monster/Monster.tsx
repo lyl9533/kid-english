@@ -30,7 +30,7 @@ export function Monster({ id, state = "idle", hp = 100, replay = 0 }: {
     <motion.div key={state + replay} className={styles.sprite} variants={poses}
       animate={reduced ? { opacity: state === "defeat" ? [1, 0] : [.65, 1] } : state}>
       <img src={ART.monsters[id]} alt={id === "king" ? "糊涂怪大王" : "糊涂怪"} />
-      {state === "taunt" && <span className={styles.tongue} aria-hidden="true">👅</span>}
+      {state === "taunt" && <span className={styles.tongue} aria-hidden="true">😜</span>}
     </motion.div>
     {state === "defeat" && <div key={replay} className={styles.poof}><Sparkles count={30} /></div>}
   </div>;

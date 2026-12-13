@@ -33,3 +33,24 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
 button:disabled { cursor: default; opacity: .65; }
 img { user-select: none; -webkit-user-drag: none; }
 h1, h2, p { margin: 0; }
+
+.world{min-height:100svh;padding:90px 12px 36px;background:center/cover fixed;text-align:center;overflow:hidden;color:#41336c}
+.stage{display:flex;align-items:center;justify-content:space-around;min-height:36svh;max-width:980px;margin:auto}
+.stage>div{width:min(26vw,25vh,230px)}
+.stage b,.panel{background:#fffcf3f5;border:4px solid white;box-shadow:0 7px 0 #51337a42,0 15px 30px #341f5926;border-radius:32px;padding:16px}
+.stage b{padding:8px;font-size:clamp(11px,2vw,22px)}
+.panel{margin:14px auto;max-width:860px;font-size:20px;position:relative}
+.panel h2{margin:8px;font-size:clamp(26px,4vw,50px)}
+.world button,.world input,.world select{font:inherit;font-weight:800;padding:10px;max-width:100%;border-radius:22px;margin:6px;background:white;color:#41336c;border:3px solid #d6caff}
+.world button{min-width:72px;min-height:72px;box-shadow:0 5px #b39ae5;cursor:pointer;transition:transform .2s}
+.world button:active{transform:translateY(5px);box-shadow:none}
+.world button:disabled{filter:grayscale(1);cursor:default}
+.world button[aria-pressed=true],.world .shine{background:#ffe477;border-color:#ffb900}
+.world .orb{border-radius:50%;background:#adf1ff}
+[data-skill] button{font-size:clamp(23px,3vw,40px);margin:4px}
+@media(prefers-reduced-motion:no-preference){
+.orb,.wave,.shine{animation:bob 1.5s ease-in-out infinite alternate}
+.panel>div{animation:rise .4s ease-out}
+@keyframes bob{to{transform:translateY(-10px) rotate(4deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+}
