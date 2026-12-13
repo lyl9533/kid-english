@@ -2,7 +2,7 @@
   "name": "kid-english",
   "version": "0.1.0",
   "private": true,
-  "description": "七七趣味英语：用 Ming 语音模型陪孩子完成英语野餐任务。",
+  "description": "七七趣味英语：守护家园大冒险",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -11,25 +11,27 @@
   "scripts": {
     "dev": "next dev --webpack --hostname 127.0.0.1",
     "build": "next build --webpack",
-    "start": "next start --hostname 127.0.0.1",
+    "preview": "npx serve out -l 3000",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "check:release": "node scripts/release-audit.mjs",
-    "test:smoke": "node tests/runtime-smoke.mjs"
+    "art": "node scripts/process-art.mjs",
+    "check:release": "node scripts/release-audit.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",
+    "canvas-confetti": "^1.9.4",
     "lucide-react": "1.31.0",
+    "motion": "^15.0.2",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "4.2.1",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "22.19.19",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "tailwindcss": "4.2.1",
+    "sharp": "^0.35.6",
     "typescript": "5.9.3"
   }
 }

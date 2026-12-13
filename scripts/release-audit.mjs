@@ -5,7 +5,7 @@ import { releaseFiles } from "./release-files.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const names = await releaseFiles(root);
-const required = [".env.example", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "package-lock.json", "public/fonts/OFL-Fredoka.txt"];
+const required = ["README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "package-lock.json", "public/fonts/OFL-Fredoka.txt"];
 let failures = 0;
 function report(name, rule, line) {
   failures++;
@@ -20,7 +20,8 @@ const checks = [
   ["private key material", /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/],
 ];
 for (const name of names) {
-  if (/(^|\/)(?:\.env(?!\.example$)|\.dev\.vars|\.git|node_modules|evidence|recordings)(\/|$)/.test(name)) report(name, "private or generated path");
+  if (/(^|\/)(?:\.env|\.dev\.vars|\.git|node_modules|evidence|recordings)(\/|$)/.test(name)) report(name, "private or generated path");
+  if (/\.(?:webp|mp3|png|jpg|woff2)$/i.test(name)) continue;
   const content = await readFile(path.join(root, name), "utf8");
   for (const [i, line] of content.split("\n").entries()) {
     for (const [rule, pattern] of checks) if (pattern.test(line)) report(name, rule, i + 1);

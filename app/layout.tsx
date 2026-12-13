@@ -6,8 +6,8 @@ import "./globals.css";
 export const viewport = { width: "device-width", initialScale: 1 };
 
 export const metadata: Metadata = {
-  title: "七七趣味英语｜跟小猫做任务，开口说英语",
-  description: "七七趣味英语是一款英语启蒙互动应用。跟小猫做任务，开口说英语，从「小猫的野餐」开始，练习水果、颜色和简单句子。",
+  title: "七七趣味英语｜守护家园大冒险",
+  description: "和守护伙伴一起探索五座岛屿，听单词、说英语，用英语魔法赶跑糊涂怪，守护多彩的家园。",
   icons: {
     icon: basePath + "/favicon.svg",
     shortcut: basePath + "/favicon.svg",
@@ -21,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN">
-      <body className="antialiased">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

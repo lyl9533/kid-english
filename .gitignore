@@ -2,14 +2,14 @@
 /node_modules/
 /.next/
 /out/
+/art-src/
 /dist/
 /coverage/
 *.tsbuildinfo
 npm-debug.log*
 
-# Secrets: only the empty example belongs in Git
+# Secrets
 .env*
-!.env.example
 .dev.vars*
 *.pem
 *.key
