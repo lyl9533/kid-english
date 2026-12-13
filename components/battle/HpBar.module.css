@@ -1,0 +1,29 @@
+.bar {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  width: 100%;
+  left: 0;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  background: var(--panel);
+  border-radius: var(--pill);
+  padding: 4px 9px 4px 6px;
+  box-shadow: 0 3px 0 #34266944;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: 16px;
+  border-radius: var(--pill);
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.track span { position: absolute; inset: 0; border-radius: inherit; }
+.ghost { background: white; transition: width .25s ease-in .4s; }
+.fill { background: linear-gradient(90deg, var(--coral), var(--sun) 40%, var(--mint) 76%); }
+@media (prefers-reduced-motion: reduce) {
+  .ghost { transition: none; }
+}

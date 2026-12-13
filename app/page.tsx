@@ -1,5 +1,5 @@
-"use client";
+import { GameApp } from "@/components/GameApp";
 
 export default function Page() {
-  return <main>Loading…</main>;
+  return <GameApp />;
 }

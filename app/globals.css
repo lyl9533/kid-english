@@ -1,12 +1,35 @@
+:root {
+  --ink: #342669;
+  --purple: #7041d8;
+  --sun: #ffc93c;
+  --mint: #4cd6a1;
+  --coral: #ff7a7a;
+  --sky: #62c6ff;
+  --panel: #fffdf7;
+  --card-radius: 24px;
+  --pill: 999px;
+  --shadow: 0 6px 0 #54339c33, 0 14px 30px #40277533;
+}
+
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
   font: 500 16px/1.35 "Fredoka Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
-  background: #fffdf7;
-  color: #342669;
+  background: #dcf5ff;
+  color: var(--ink);
 }
 
-main {
-  display: grid;
-  min-height: 100svh;
-  place-items: center;
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
+
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+button:disabled { cursor: default; opacity: .65; }
+img { user-select: none; -webkit-user-drag: none; }
+h1, h2, p { margin: 0; }

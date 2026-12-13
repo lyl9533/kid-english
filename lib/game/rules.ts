@@ -42,3 +42,15 @@ export function addXp(buddy: SaveV3["buddy"], gain: number): SaveV3["buddy"] {
   }
   return { ...buddy, level, xp, owned: [...owned] };
 }
+
+export function recommendedStage(save: SaveV3): { unitId: string; stage: StageNo } {
+  const first = Math.max(0, ALL_UNITS.findIndex(({ island }) => island.id === save.profile.startIsland));
+  for (const { unit } of [...ALL_UNITS.slice(first), ...ALL_UNITS.slice(0, first)]) {
+    for (const stage of [1, 2, 3] as const) {
+      if (!save.stages[`${unit.id}:${stage}`]?.stars && isUnlocked(save, unit.id, stage)) {
+        return { unitId: unit.id, stage };
+      }
+    }
+  }
+  return { unitId: ALL_UNITS[first].unit.id, stage: 1 };
+}

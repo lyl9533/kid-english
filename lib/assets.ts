@@ -1,4 +1,4 @@
-import { basePath } from "./site";
+import { basePath } from "./site.ts";
 
 export function asset(path: string): string {
   return `${basePath}/${path.replace(/^\/+/, "")}`;

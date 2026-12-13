@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createSave } from "../lib/game/save.ts";
-import { addXp, battleRewards, hitDamage, isUnlocked } from "../lib/game/rules.ts";
+import { ALL_UNITS } from "../lib/curriculum.ts";
+import { recommendedStage, addXp, battleRewards, hitDamage, isUnlocked } from "../lib/game/rules.ts";
 
 test("stage, unit and island gates require at least one star from the prerequisite", () => {
   const s = createSave();
@@ -59,4 +60,17 @@ test("combo increases display only and the last correct hit always clears HP", (
     assert.equal(hitDamage(count, 1, 1).hp, hitDamage(count, 1, 3).hp);
     assert.equal(hitDamage(count, count, count).hp, 0);
   }
+});
+
+test("recommend the first unfinished unlocked stage, starting with the selected book", () => {
+  const s = createSave();
+  assert.deepEqual(recommendedStage(s), { unitId: "hello", stage: 1 });
+  s.stages["hello:1"] = { stars: 1 };
+  assert.deepEqual(recommendedStage(s), { unitId: "hello", stage: 2 });
+  s.profile.startIsland = "orchard";
+  assert.deepEqual(recommendedStage(s), { unitId: "school", stage: 1 });
+  for (const { unit } of ALL_UNITS) {
+    for (const n of [1, 2, 3]) s.stages[`${unit.id}:${n}`] = { stars: 3 };
+  }
+  assert.deepEqual(recommendedStage(s), { unitId: "school", stage: 1 });
 });

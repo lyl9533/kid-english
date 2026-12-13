@@ -1,0 +1,114 @@
+.actor {
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.actor::before {
+  content: "";
+  position: absolute;
+  inset: 90% 8% -5%;
+  border-radius: 50%;
+  background: #48462440;
+  filter: blur(4px);
+}
+
+.actor[data-state="defeat"]::before { opacity: 0; }
+.sprite { position: absolute; inset: 0; transform-origin: center 72%; }
+.sprite img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sprite .sticker {
+  border: 6px solid white;
+  outline: 2px solid var(--purple);
+  border-radius: 50%;
+  box-shadow: 0 10px 22px #34266955;
+  object-fit: cover;
+}
+
+.outfit, .tongue, .name, .sleep {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  line-height: 1;
+}
+
+.outfit { top: -9%; font-size: 30cqw; }
+.tongue { top: 51%; font-size: 21cqw; animation: tease 1s both; }
+@keyframes tease {
+  from, to { transform: scale(0); }
+  24%, 78% { transform: scale(1); }
+}
+
+.name {
+  top: calc(100% + 7px);
+  background: var(--panel);
+  border: 3px solid white;
+  border-radius: var(--pill);
+  box-shadow: 0 3px 0 #34266944;
+  padding: 4px 20px;
+  font-size: clamp(18px, 11cqw, 26px);
+  font-weight: 700;
+  max-width: 130%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sleep {
+  left: 92%;
+  top: 0;
+  font-weight: 700;
+  font-size: 22cqw;
+  color: var(--purple);
+  -webkit-text-stroke: 5px white;
+  paint-order: stroke fill;
+  animation: dream 2s infinite;
+}
+
+@keyframes dream { to { transform: translateY(-24px); opacity: 0; } }
+
+.halo, .shield {
+  position: absolute;
+  inset: -9%;
+  border-radius: 50%;
+  border: 5px solid white;
+}
+
+.halo {
+  background: repeating-conic-gradient(#fffac8bb 0 10deg, #ffdc53aa 10deg 25deg);
+  box-shadow: 0 0 30px 16px #ffcf42, inset 0 0 24px 10px white;
+  animation: spin 7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.shield {
+  background: radial-gradient(ellipse at 30% 20%, white, transparent 14%), #62c6ff44;
+  box-shadow: inset 0 0 32px 14px var(--sky), 0 0 20px 6px var(--sky);
+  animation: shield .75s both;
+}
+@keyframes shield {
+  from, to { opacity: 0; }
+  20%, 60% { opacity: 1; }
+}
+
+.poof { position: absolute; inset: 0; }
+.poof::before {
+  content: "";
+  position: absolute;
+  inset: 25%;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 5cqw -16cqw white, 18cqw 3cqw white, -16cqw 5cqw white, 0 14cqw white;
+  animation: poof .55s .35s both;
+}
+@keyframes poof {
+  from { transform: scale(.2); opacity: 0; }
+  25% { opacity: .95; }
+  to { transform: scale(1.2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo, .sleep { animation: none; }
+  .poof::before, .tongue { animation-name: shield; }
+}

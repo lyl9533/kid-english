@@ -1,0 +1,61 @@
+.app { display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; min-height: 100svh; }
+.screen { grid-area: 1 / 1; position: relative; min-height: 100svh; }
+.shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  padding: 92px 16px 54px;
+  background-position: center;
+  background-size: cover;
+  text-align: center;
+}
+
+.shell h1 {
+  font-size: clamp(40px, 7vw, 88px);
+  font-weight: 1000;
+  color: var(--purple);
+  line-height: 1.15;
+  -webkit-text-stroke: .16em white;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 6px 0 #483274);
+}
+
+.subtitle, .toast {
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  padding: 9px 24px;
+  font-weight: 700;
+  font-size: 22px;
+  border-radius: var(--pill);
+}
+
+.mascot { width: clamp(160px, 32svh, 300px); margin: 14px 0 52px; }
+.actions { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.shell .actions > button { border: 3px solid white; }
+.shell .actions > button:disabled { opacity: 1; background: #eeeaf7; color: #635984; }
+.dialog {
+  border: 0;
+  border-radius: var(--card-radius);
+  padding: 30px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.dialog h2 { margin-bottom: 24px; }
+.dialog::backdrop { background: #24194599; }
+.toast {
+  position: fixed;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92vw;
+  z-index: 10;
+  pointer-events: none;
+  text-align: center;
+}
