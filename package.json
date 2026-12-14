@@ -1,6 +1,6 @@
 {
   "name": "kid-english",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "七七趣味英语：守护家园大冒险",
   "license": "MIT",
@@ -14,6 +14,7 @@
     "preview": "npx serve out -l 3000",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:smoke": "node tests/pages-smoke.mjs",
     "art": "node scripts/process-art.mjs",
     "check:release": "node scripts/release-audit.mjs"
   },

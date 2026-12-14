@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_BASE_PATH: /kid-english
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,16 +24,8 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
-      - run: npm run test:smoke
+      - run: node tests/pages-smoke.mjs
       - run: npm run check:release
-      - name: Build GitHub Pages site
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        env:
-          NEXT_PUBLIC_STATIC_SITE: "true"
-          NEXT_PUBLIC_BASE_PATH: /kid-english
-        run: |
-          npm run build
-          node tests/pages-smoke.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
