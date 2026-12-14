@@ -3,6 +3,19 @@ import assert from "node:assert/strict";
 import { gameActions, gameReducer } from "../lib/game/reducer.ts";
 import { createSave, parseSave } from "../lib/game/save.ts";
 
+import { report } from "../lib/game/report.ts";
+test("reports first attempts for this week and ranks errors", () => {
+  const g = game();
+  g.actions.finishBattle(result);
+  assert.equal(report(g.save, "2026-12-31").accuracy, 50);
+  assert.equal(report(g.save, "2027-01-04").accuracy, null);
+  assert.equal(
+    report(g.save, "2026-12-31").practice[0].word.id,
+    "hello.goodbye",
+  );
+  g.save.days["2026-12-28"].hits = 5;
+  assert.equal(parseSave(JSON.stringify(g.save)), null);
+});
 function game() {
   let date = new Date(2026, 11, 28);
   const now = () => date;
@@ -62,6 +75,8 @@ test("learn, speak, score and claim a seeded sticker once, with immutable snapsh
   assert.equal(g.save.coins, 45);
   assert.deepEqual(g.save.days["2026-12-28"], {
     battles: 1,
+    questions: 2,
+    hits: 1,
     newWords: 3,
     speaks: 3,
     activeSec: 62,

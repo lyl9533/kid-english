@@ -68,7 +68,7 @@ function Area({ i }: { i: number }) {
   );
 }
 export function Adventure({ screen, go }: { screen: Screen; go: Navigate }) {
-  const { save, actions, stickerId } = useGame(),
+  const { save, actions, stickerId, photoUrl } = useGame(),
     { buddy, profile } = save;
   const today = localDate(),
     stats = dayStats(save, today),
@@ -153,7 +153,11 @@ export function Adventure({ screen, go }: { screen: Screen; go: Navigate }) {
                 }
               >
                 {is === current && (
-                  <img className="marker" src={ART.mimi.idle} alt="推荐" />
+                  <img
+                    className="marker"
+                    src={photoUrl || ART.mimi.idle}
+                    alt="推荐"
+                  />
                 )}
                 {open ? is.emoji : "☁️🔒"} {is.zh}
                 <br />
@@ -219,7 +223,11 @@ export function Adventure({ screen, go }: { screen: Screen; go: Navigate }) {
                   onClick={() => choose({ unitId: u.id, stage: n })}
                 >
                   {now && (
-                    <img className="marker" src={ART.mimi.idle} alt="推荐" />
+                    <img
+                      className="marker"
+                      src={photoUrl || ART.mimi.idle}
+                      alt="推荐"
+                    />
                   )}
                   {open ? ["📖", "💬", "👑"][n - 1] : "🔒"}
                   <br />
@@ -278,7 +286,7 @@ export function Adventure({ screen, go }: { screen: Screen; go: Navigate }) {
         <img
           width="40"
           height="40"
-          src={ART.mimi.idle}
+          src={photoUrl || ART.mimi.idle}
           alt={profile.buddyName}
         />{" "}
         Lv.{buddy.level}{" "}

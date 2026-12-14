@@ -19,6 +19,7 @@ export type BattleResult = {
   // One entry per scored word question, excluding guided retries.
   answers: { wordId: string; correct: boolean }[];
   activeSec: number;
+  score?: { questions: number; hits: number };
 };
 
 export type GameState = { save: SaveV3; stickerId?: string };
@@ -146,6 +147,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       next.buddy = addXp(save.buddy, reward.xp);
       next.streak = checkIn(save.streak, day);
       stats.battles++;
+      const score = action.result.score ?? {
+        questions: answers.length,
+        hits: answers.filter((a) => a.correct).length,
+      };
+      stats.questions = (stats.questions ?? 0) + score.questions;
+      stats.hits = (stats.hits ?? 0) + score.hits;
       stats.activeSec += Math.max(0, Math.floor(activeSec));
       for (const { wordId, correct } of answers) {
         const word = learn(wordId);
