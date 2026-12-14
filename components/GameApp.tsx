@@ -18,7 +18,7 @@ import styles from "./GameApp.module.css";
 import {BattleStage} from "./battle/Battle";
 const Demo = lazy(() => import("./Demo"));
 
-type Screen =
+import {Adventure} from "./Adventure"; export type Screen =
   | { name: "onboarding" }
   | { name: "home" }
   | { name: "map" }
@@ -28,7 +28,7 @@ type Screen =
   | { name: "parent" }
   | { name: "rest" };
 
-type Navigate = (next: Screen) => void;
+export type Navigate = (next: Screen) => void;
 
 export function GameApp() {
   return <GameProvider>
@@ -166,18 +166,6 @@ function ScreenShell({ screen, go }: { screen: Screen; go: Navigate }) {
           </div>
         </>;
       }
-      case "map":
-        return <><h1>世界地图</h1><div className={styles.actions}>
-          {ISLANDS.map(i => <BigButton key={i.id} aria-label={i.zh} disabled={!isUnlocked(save, i.units[0].id, 1)}
-            onClick={() => go({ name: "island", islandId: i.id })}>{i.zh}</BigButton>)}
-        </div></>;
-      case "island": {
-        const island = ISLANDS.find(i => i.id === screen.islandId)!;
-        return <><h1>{island.zh}</h1><div className={styles.actions}>
-          {island.units.flatMap(unit => ([1, 2, 3] as const).map(stage =>
-            isUnlocked(save, unit.id, stage) && button(`${unit.zh} · ${stage}`, () => start(unit.id, stage))))}
-        </div></>;
-      }
       case "album":
       case "parent":
       case "rest":
@@ -186,7 +174,7 @@ function ScreenShell({ screen, go }: { screen: Screen; go: Navigate }) {
     }
   }
 
-  if(screen.name==="battle")return <BattleStage key={screen.unitId+screen.stage} {...screen} start={start} home={home}/>; return <section className={styles.shell} style={{ backgroundImage: `url("${ART.home}")` }}>
+  if(["map","home","island"].includes(screen.name))return <Adventure screen={screen} go={go}/>; if(screen.name==="battle")return <BattleStage key={screen.unitId+screen.stage} {...screen} start={start} home={home}/>; return <section className={styles.shell} style={{ backgroundImage: `url("${ART.home}")` }}>
     {content()}
   </section>;
 }

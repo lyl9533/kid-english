@@ -7,18 +7,36 @@ function game() {
   let date = new Date(2026, 11, 28);
   const now = () => date;
   let state = { save: createSave(now) };
-  const actions = gameActions(action => { state = gameReducer(state, action); }, now, () => 0.5);
+  const actions = gameActions(
+    (action) => {
+      state = gameReducer(state, action);
+    },
+    now,
+    () => 0.5,
+  );
   return {
     actions,
-    get state() { return state; },
-    get save() { return state.save; },
-    nextDay() { date = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1); },
+    get state() {
+      return state;
+    },
+    get save() {
+      return state.save;
+    },
+    nextDay() {
+      date = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+    },
   };
 }
 
 const result = {
-  unitId: "hello", stage: 1, errors: 1, activeSec: 62,
-  answers: [{ wordId: "hello.hello", correct: true }, { wordId: "hello.goodbye", correct: false }],
+  unitId: "hello",
+  stage: 1,
+  errors: 1,
+  activeSec: 62,
+  answers: [
+    { wordId: "hello.hello", correct: true },
+    { wordId: "hello.goodbye", correct: false },
+  ],
 };
 
 test("learn, speak, score and claim a seeded sticker once, with immutable snapshots", () => {
@@ -43,7 +61,11 @@ test("learn, speak, score and claim a seeded sticker once, with immutable snapsh
   assert.equal(g.state.stickerId, ids[1]);
   assert.equal(g.save.coins, 45);
   assert.deepEqual(g.save.days["2026-12-28"], {
-    battles: 1, newWords: 3, speaks: 3, activeSec: 62, claimed: true,
+    battles: 1,
+    newWords: 3,
+    speaks: 3,
+    activeSec: 62,
+    claimed: true,
   });
   assert.deepEqual(parseSave(JSON.stringify(g.save)), g.save);
   g.nextDay();
@@ -59,7 +81,11 @@ test("replays keep best stars, count plays, and equips require ownership", () =>
   assert.equal(g.save.buddy.equipped, null);
   a.finishBattle(result);
   a.finishBattle({ ...result, errors: 8 });
-  assert.deepEqual(g.save.stages["hello:1"], { stars: 3, plays: 2, lastAt: "2026-12-28" });
+  assert.deepEqual(g.save.stages["hello:1"], {
+    stars: 3,
+    plays: 2,
+    lastAt: "2026-12-28",
+  });
   assert.equal(g.save.days["2026-12-28"].activeSec, 124);
   assert.equal(g.save.streak.current, 1);
   a.finishBattle(result);
@@ -91,12 +117,29 @@ test("invalid imports leave progress intact, valid imports do not grant micropho
   const before = g.save;
   assert.equal(a.importSave("{}"), false);
   assert.equal(g.save, before);
-  const imported = { ...before, coins: 200, profile: { ...before.profile, speechConsent: true, hasPhoto: true } };
+  const imported = {
+    ...before,
+    coins: 200,
+    profile: { ...before.profile, speechConsent: true, hasPhoto: true },
+  };
   assert.equal(a.importSave(JSON.stringify(imported)), true);
   assert.equal(g.save.coins, 200);
   assert.equal(g.save.profile.hasPhoto, false);
   assert.equal(g.save.profile.speechConsent, false);
   assert.equal(g.save.profile.startIsland, "sky");
   a.resetAll();
-  assert.deepEqual(g.save, createSave(() => new Date(2026, 11, 28)));
+  assert.deepEqual(
+    g.save,
+    createSave(() => new Date(2026, 11, 28)),
+  );
+});
+
+test("restored areas persist and never regress", () => {
+  const g = game();
+  g.actions.markAreaSeen("garden", 0.5);
+  g.actions.markAreaSeen("garden", 0.25);
+  g.actions.markAreaSeen("invalid", 1);
+  g.actions.markAreaSeen("garden", Infinity);
+  assert.deepEqual(g.save.seenAreas, { garden: 0.5 });
+  assert.equal(parseSave(JSON.stringify(g.save)).seenAreas.garden, 0.5);
 });

@@ -1,5 +1,12 @@
-import { WORD_INDEX, findUnit } from "../curriculum.ts";
-import { checkIn, dailyReady, dayStats, localDate, weekProgress, type Now } from "./daily.ts";
+import { ISLANDS, WORD_INDEX, findUnit } from "../curriculum.ts";
+import {
+  checkIn,
+  dailyReady,
+  dayStats,
+  localDate,
+  weekProgress,
+  type Now,
+} from "./daily.ts";
 import type { Rng } from "./random.ts";
 import { addXp, battleRewards } from "./rules.ts";
 import { createSave, parseSave, type SaveV3, type StageNo } from "./save.ts";
@@ -17,6 +24,7 @@ export type BattleResult = {
 export type GameState = { save: SaveV3; stickerId?: string };
 
 export type GameAction =
+  | { type: "seen"; area: string; progress: number }
   | { type: "load" | "reset"; save: SaveV3 }
   | { type: "import"; save: SaveV3 }
   | { type: "profile"; patch: Partial<SaveV3["profile"]> }
@@ -30,23 +38,56 @@ export type GameAction =
 export function gameReducer(state: GameState, action: GameAction): GameState {
   const { save } = state;
   switch (action.type) {
+    case "seen":
+      if (
+        !ISLANDS.some((island) => island.homeArea === action.area) ||
+        !Number.isFinite(action.progress) ||
+        action.progress <= (save.seenAreas[action.area] ?? 0) ||
+        action.progress > 1
+      )
+        return state;
+      return {
+        ...state,
+        save: {
+          ...save,
+          seenAreas: { ...save.seenAreas, [action.area]: action.progress },
+        },
+      };
     case "load":
     case "reset":
       return { save: action.save };
     case "import":
       // Photos and microphone permission belong to this device.
-      return { save: { ...action.save, profile: {
-        ...action.save.profile, hasPhoto: save.profile.hasPhoto, speechConsent: false,
-      } } };
+      return {
+        save: {
+          ...action.save,
+          profile: {
+            ...action.save.profile,
+            hasPhoto: save.profile.hasPhoto,
+            speechConsent: false,
+          },
+        },
+      };
     case "profile":
-      return { save: { ...save, profile: { ...save.profile, ...action.patch } } };
+      return {
+        save: { ...save, profile: { ...save.profile, ...action.patch } },
+      };
     case "equip":
-      if (action.item !== null && !save.buddy.owned.includes(action.item)) return state;
-      return { save: { ...save, buddy: { ...save.buddy, equipped: action.item } } };
+      if (action.item !== null && !save.buddy.owned.includes(action.item))
+        return state;
+      return {
+        save: { ...save, buddy: { ...save.buddy, equipped: action.item } },
+      };
     case "week": {
       const { weekKey, ready } = weekProgress(save, action.day);
       if (!ready) return state;
-      return { save: { ...save, coins: save.coins + 50, weekChest: { weekKey, opened: true } } };
+      return {
+        save: {
+          ...save,
+          coins: save.coins + 50,
+          weekChest: { weekKey, opened: true },
+        },
+      };
     }
     case "daily": {
       const stats = dayStats(save, action.day);
@@ -54,8 +95,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (!dailyReady(stats) || !ids.length) return state;
       return {
         stickerId: ids[Math.floor(action.roll * ids.length)],
-        save: { ...save, coins: save.coins + 20,
-          days: { ...save.days, [action.day]: { ...stats, claimed: true } } },
+        save: {
+          ...save,
+          coins: save.coins + 20,
+          days: { ...save.days, [action.day]: { ...stats, claimed: true } },
+        },
       };
     }
   }
@@ -90,8 +134,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const key = `${unitId}:${stage}`;
       const previous = save.stages[key];
       const reward = battleRewards(errors, stage);
-      const stars = previous && previous.stars > reward.stars ? previous.stars : reward.stars;
-      next.stages = { ...save.stages, [key]: { stars, plays: (previous?.plays ?? 0) + 1, lastAt: day } };
+      const stars =
+        previous && previous.stars > reward.stars
+          ? previous.stars
+          : reward.stars;
+      next.stages = {
+        ...save.stages,
+        [key]: { stars, plays: (previous?.plays ?? 0) + 1, lastAt: day },
+      };
       next.coins += reward.coins;
       next.buddy = addXp(save.buddy, reward.xp);
       next.streak = checkIn(save.streak, day);
@@ -108,15 +158,26 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 }
 
 // Read the clock and RNG before dispatch so replaying a reducer is deterministic.
-export function gameActions(dispatch: (action: GameAction) => void, now: Now, rng: Rng) {
+export function gameActions(
+  dispatch: (action: GameAction) => void,
+  now: Now,
+  rng: Rng,
+) {
   return {
-    finishBattle: (result: BattleResult) => dispatch({ type: "finish", day: localDate(now), result }),
-    learnWords: (ids: string[]) => dispatch({ type: "learn", day: localDate(now), ids }),
-    recordSpeak: (wordId: string) => dispatch({ type: "speak", day: localDate(now), wordId }),
-    claimDaily: () => dispatch({ type: "daily", day: localDate(now), roll: rng() }),
+    markAreaSeen: (area: string, progress: number) =>
+      dispatch({ type: "seen", area, progress }),
+    finishBattle: (result: BattleResult) =>
+      dispatch({ type: "finish", day: localDate(now), result }),
+    learnWords: (ids: string[]) =>
+      dispatch({ type: "learn", day: localDate(now), ids }),
+    recordSpeak: (wordId: string) =>
+      dispatch({ type: "speak", day: localDate(now), wordId }),
+    claimDaily: () =>
+      dispatch({ type: "daily", day: localDate(now), roll: rng() }),
     openWeekChest: () => dispatch({ type: "week", day: localDate(now) }),
     equip: (item: string | null) => dispatch({ type: "equip", item }),
-    updateProfile: (patch: Partial<SaveV3["profile"]>) => dispatch({ type: "profile", patch }),
+    updateProfile: (patch: Partial<SaveV3["profile"]>) =>
+      dispatch({ type: "profile", patch }),
     resetAll: () => dispatch({ type: "reset", save: createSave(now) }),
     importSave(json: string) {
       const save = parseSave(json);
