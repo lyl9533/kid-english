@@ -11,17 +11,25 @@ import { Skills, say, SpeakSkill } from "./Skills";
 import { Buddy } from "../buddy/Buddy";
 import { Monster } from "../monster/Monster";
 import { celebrate } from "../fx/confetti";
+import { WordCard } from "../ui/WordCard";
+import { DamageNumber } from "../fx/DamageNumber";
+import { ComboBadge } from "../fx/ComboBadge";
+import { Projectile } from "../fx/Projectile";
+import { useShake } from "../fx/useShake";
+import { StarRow } from "../ui/StarRow";
 import { HandHint } from "../ui/HandHint";
 
 export function BattleStage({
   unitId,
   stage,
   home,
+  rest,
   start,
 }: {
   unitId: string;
   stage: StageNo;
   home: () => void;
+  rest?: () => void;
   start: (id: string, n: StageNo) => void;
 }) {
   const { save, actions } = useGame(),
@@ -51,6 +59,15 @@ export function BattleStage({
   const current = queue[0],
     finale = boss && queue.length === 1,
     little = profile.difficulty === "little";
+  useEffect(() => {
+    if (current || !rest) return;
+    const id = setTimeout(rest, 3200);
+    return () => clearTimeout(id);
+  }, [current, rest]);
+  const { ref, shake } = useShake();
+  const hit = effect === "hit";
+  const left = { x: 19, y: 45 },
+    right = { x: 81, y: 45 };
   const damage = hitDamage(total, done + Number(effect === "hit"), combo);
   function teach() {
     if (card.kind === "word") return playWord(card.word, "teach");
@@ -152,7 +169,24 @@ export function BattleStage({
           ")",
       }}
     >
-      <div className="stage">
+      <div className="stage arena" ref={ref}>
+        {effect && (
+          <aside aria-hidden="true">
+            <Projectile
+              question={!hit}
+              from={hit ? left : right}
+              to={hit ? right : left}
+              onHit={() => {
+                if (hit) {
+                  sfx.hit();
+                  shake();
+                }
+              }}
+            />
+            {hit && <DamageNumber damage={damage.display} combo={combo} />}
+            {hit && combo > 1 && <ComboBadge combo={combo} />}
+          </aside>
+        )}
         <div>
           <Buddy
             equipped={buddy.equipped}
@@ -230,17 +264,16 @@ export function BattleStage({
           <div key={index}>
             <h2>
               {card.kind === "word" ? (
-                <>
-                  {card.word.big || card.word.emoji} {card.word.en} ·{" "}
-                  {card.word.zh}
-                </>
+                <WordCard word={card.word} />
               ) : (
                 <>
                   {card.pattern.en} · {card.pattern.zh}
                 </>
               )}
             </h2>
-            <button onClick={teach}>🔊 再听</button>
+            <button aria-label="再听一次" onClick={teach}>
+              🔊 再听
+            </button>
             {card.kind === "word" &&
               (practice ? (
                 <SpeakSkill
@@ -282,17 +315,29 @@ export function BattleStage({
           </div>
         ) : (
           <div>
-            <h2>{"⭐".repeat(reward.stars)} 守护成功！</h2>
+            <h2>
+              <StarRow stars={reward.stars} /> 守护成功！
+            </h2>
             <p>
               🪙 +{reward.coins}　经验 +{reward.xp}　
               {buddy.level > level && "升级啦！" + buddy.owned.at(-1)}
             </p>
-            <progress value={buddy.xp} max={buddy.level * 100} />
+            <progress
+              aria-label="升级经验"
+              value={buddy.xp}
+              max={buddy.level * 100}
+            />
             <br />
-            <button onClick={home}>回家园看看</button>
-            <button onClick={() => start(next.unitId, next.stage)}>
-              下一关
-            </button>
+            {rest ? (
+              <button onClick={rest}>休息一下</button>
+            ) : (
+              <>
+                <button onClick={home}>回家园看看</button>
+                <button onClick={() => start(next.unitId, next.stage)}>
+                  下一关
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>

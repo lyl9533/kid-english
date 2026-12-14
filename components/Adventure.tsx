@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { ART } from "@/lib/assets";
 import { ISLANDS, findUnit, WORD_INDEX } from "@/lib/curriculum";
+import { CoinCounter } from "./ui/CoinCounter";
 import { useGame } from "@/lib/game/store";
 import { recommendedStage, isUnlocked } from "@/lib/game/rules";
 import {
@@ -295,7 +296,7 @@ export function Adventure({ screen, go }: { screen: Screen; go: Navigate }) {
           value={buddy.xp}
           max={buddy.level * 100}
         />{" "}
-        🪙 {save.coins} 🔥 {save.streak.current}
+        <CoinCounter coins={save.coins} /> 🔥 {save.streak.current}
       </div>
       <p className="speechCloud">
         {sleep

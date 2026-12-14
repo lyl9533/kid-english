@@ -404,7 +404,7 @@ export function Onboarding({ go }: { go: Navigate }) {
           <div key={step} className={s.hero}>
             <Buddy
               name="Mimi"
-              photoUrl=""
+              photoUrl={step === 0 ? "" : undefined}
               state={step === 3 ? "sleepy" : "happy"}
             />
           </div>

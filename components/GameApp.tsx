@@ -20,12 +20,17 @@ import { GameProvider, useGame } from "@/lib/game/store";
 import type { StageNo } from "@/lib/game/save";
 import { configureAudio, stopSpeech, unlockAudio } from "@/lib/audio/speech";
 import { setSpeechConsent } from "@/lib/audio/listen";
+import { sfx } from "@/lib/audio/sfx";
 import { BigButton } from "./ui/BigButton";
 import { TopBar } from "./ui/TopBar";
 import styles from "./GameApp.module.css";
 
-import { BattleStage } from "./battle/Battle";
-const Demo = lazy(() => import("./Demo"));
+import { Album, RestTime } from "./Album";
+import { dayStats, localDate } from "@/lib/game/daily";
+import { recommendedStage } from "@/lib/game/rules";
+const BattleStage = lazy(() =>
+  import("./battle/Battle").then((m) => ({ default: m.BattleStage })),
+);
 
 import { Adventure } from "./Adventure";
 export type Screen =
@@ -36,7 +41,7 @@ export type Screen =
   | { name: "battle"; unitId: string; stage: StageNo }
   | { name: "album" }
   | { name: "parent" }
-  | { name: "rest" };
+  | { name: "rest"; unitId: string; stage: StageNo };
 
 export type Navigate = (next: Screen) => void;
 
@@ -70,6 +75,7 @@ function ScreenTransition({ children }: { children: ReactNode }) {
 
 function Screens() {
   const {
+    save,
     save: { profile },
     storageError,
   } = useGame();
@@ -77,16 +83,9 @@ function Screens() {
     { name: profile.onboarded ? "home" : "onboarding" },
   ]);
   const screen = stack[stack.length - 1];
-  // GameProvider mounts its children only after the local save has loaded.
-  const [demo, setDemo] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      new URLSearchParams(window.location.search).get("dev") === "1",
-  );
-  const [muted, setMuted] = useState(false);
   const [caption, setCaption] = useState("");
   const exit = useRef<HTMLDialogElement>(null);
-  const sound = profile.sound && !muted;
+  const sound = profile.sound;
 
   useEffect(() => {
     configureAudio(sound, profile.speechRate, setCaption);
@@ -111,6 +110,14 @@ function Screens() {
   function go(next: Screen) {
     stopSpeech();
     setCaption("");
+    if (
+      next.name === "battle" &&
+      screen.name !== "rest" &&
+      dayStats(save, localDate()).activeSec >= profile.dailyMinutes * 60
+    )
+      next = { ...next, name: "rest" };
+    if (screen.name === "rest" && next.name === "battle")
+      return setStack([{ name: "home" }, next]);
     // Returning to a path or home must not reopen a finished battle on Back.
     if (next.name === "onboarding") return setStack([next]);
     if (screen.name === "onboarding" && next.name === "battle")
@@ -129,50 +136,36 @@ function Screens() {
   function back() {
     stopSpeech();
     setCaption("");
-    if (demo) {
-      const url = new URL(location.href);
-      url.searchParams.delete("dev");
-      history.replaceState(history.state, "", url);
-      setMuted(false);
-      setDemo(false);
-    } else {
-      if (stack.length > 1) setStack(stack.slice(0, -1));
-    }
+
+    if (stack.length > 1) setStack(stack.slice(0, -1));
   }
 
   return (
-    <main className={styles.app}>
+    <main
+      className={styles.app}
+      onClickCapture={(e) => {
+        if (e.target instanceof Element && e.target.closest("button:enabled"))
+          sfx.tap();
+      }}
+    >
       <AnimatePresence initial={false}>
-        <ScreenTransition key={demo ? "demo" : screen.name}>
-          {demo ? (
-            <Suspense fallback={<p>魔法练习场</p>}>
-              <Demo
-                onBack={back}
-                sound={sound}
-                toggleSound={() => {
-                  if (profile.sound) setMuted(!muted);
-                  else setCaption("声音已关闭");
-                }}
-              />
-            </Suspense>
-          ) : (
-            <>
-              <TopBar
-                onBack={
-                  screen.name === "battle"
-                    ? () => exit.current?.showModal()
-                    : stack.length > 1
-                      ? back
-                      : undefined
-                }
-              >
-                {screen.name === "home" && (
-                  <Hold open={() => go({ name: "parent" })} />
-                )}
-              </TopBar>
-              <ScreenShell screen={screen} go={go} />
-            </>
-          )}
+        <ScreenTransition key={screen.name}>
+          <TopBar
+            onBack={
+              screen.name === "battle"
+                ? () => exit.current?.showModal()
+                : stack.length > 1
+                  ? back
+                  : undefined
+            }
+          >
+            {screen.name === "home" && (
+              <Hold open={() => go({ name: "parent" })} />
+            )}
+          </TopBar>
+          <Suspense fallback={<p role="status">正在准备冒险…</p>}>
+            <ScreenShell screen={screen} go={go} />
+          </Suspense>
         </ScreenTransition>
       </AnimatePresence>
       <dialog ref={exit} aria-labelledby="exit-title" className={styles.dialog}>
@@ -203,6 +196,9 @@ function Screens() {
 }
 
 function ScreenShell({ screen, go }: { screen: Screen; go: Navigate }) {
+  const { save } = useGame();
+  const limit =
+    dayStats(save, localDate()).activeSec >= save.profile.dailyMinutes * 60;
   switch (screen.name) {
     case "onboarding":
       return <Onboarding go={go} />;
@@ -213,13 +209,24 @@ function ScreenShell({ screen, go }: { screen: Screen; go: Navigate }) {
         <BattleStage
           key={screen.unitId + screen.stage}
           {...screen}
+          rest={
+            limit
+              ? () => go({ name: "rest", ...recommendedStage(save) })
+              : undefined
+          }
           start={(unitId, stage) => go({ name: "battle", unitId, stage })}
           home={() => go({ name: "home" })}
         />
       );
     case "album":
+      return <Album />;
     case "rest":
-      return <section className={styles.shell}>即将开启</section>;
+      return (
+        <RestTime
+          home={() => go({ name: "home" })}
+          again={() => go({ ...screen, name: "battle" })}
+        />
+      );
     default:
       return <Adventure screen={screen} go={go} />;
   }

@@ -63,13 +63,14 @@ export function Buddy({
         animate={reduced && state !== "sleepy" ? { opacity: [0.8, 1] } : state}
       >
         <img
+          fetchPriority={photoUrl === "" ? "high" : "auto"}
           className={photoUrl ? styles.sticker : undefined}
           src={photoUrl || picture}
           alt={name}
         />
         {equipped && <span className={styles.outfit}>{equipped}</span>}
       </motion.div>
-      {state === "happy" && <Sparkles />}
+      {state === "happy" && photoUrl !== "" && <Sparkles />}
       {state === "hit" && <span className={styles.shield} />}
       {state === "sleepy" && <span className={styles.sleep}>Zzz</span>}
       <span className={styles.name}>{name}</span>

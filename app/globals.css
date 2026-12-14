@@ -69,6 +69,32 @@ p {
   max-width: 980px;
   margin: auto;
 }
+.arena {
+  position: relative;
+}
+.arena aside {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.statusBar span[role="img"] {
+  font-size: inherit;
+  padding: 0;
+  gap: 2px;
+  box-shadow: none;
+}
+.statusBar svg {
+  width: 24px;
+  height: 24px;
+}
+.statusBar {
+  flex-wrap: wrap;
+}
+.trail h2 {
+  position: relative;
+  z-index: 1;
+}
 .stage > div {
   width: min(26vw, 25vh, 230px);
 }
@@ -110,6 +136,7 @@ p {
   border: 3px solid #d6caff;
 }
 .world button {
+  position: relative;
   min-width: 72px;
   min-height: 72px;
   box-shadow: 0 5px #b39ae5;
@@ -313,6 +340,7 @@ p {
   min-height: 62px;
 }
 .marker {
+  pointer-events: none;
   position: absolute;
   width: 50px;
   left: 50%;
@@ -402,5 +430,37 @@ p {
   }
   .trail button {
     font-size: 15px;
+  }
+}
+
+button:enabled:active {
+  filter: brightness(0.92);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 500px) {
+  .world .panel {
+    font-size: 17px;
+    padding: 12px;
+  }
+  .stage b {
+    max-width: 34vw;
+    overflow-wrap: anywhere;
+  }
+  .world [data-skill] button {
+    min-width: 58px;
+    min-height: 62px;
+    padding: 5px;
+  }
+  .world .stage {
+    min-height: 31svh;
   }
 }

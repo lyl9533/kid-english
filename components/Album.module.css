@@ -1,0 +1,104 @@
+.book {
+  background:
+    radial-gradient(#b9eae7 1.6px, transparent 2px) 0 0/18px 18px,
+    #e2f8ef;
+}
+.book h1 {
+  font-size: clamp(32px, 5vw, 54px);
+  color: #512699;
+}
+.book p {
+  font-size: 20px;
+  font-weight: bold;
+}
+.book nav {
+  margin: 18px auto;
+}
+.book nav button {
+  min-height: 48px;
+  margin: 5px;
+}
+.book article {
+  max-width: 1000px;
+  margin: 22px auto;
+  background: #fffbee;
+  border: 4px solid white;
+  padding: 16px;
+  border-radius: 30px;
+  box-shadow: var(--shadow);
+}
+.book h2 {
+  text-align: left;
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+.cards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+}
+.cards button {
+  margin: 0;
+  position: relative;
+  overflow-wrap: anywhere;
+  background: #f1ecff;
+  border: 4px solid white;
+  min-height: 122px;
+  box-shadow:
+    0 4px #cabbea,
+    0 5px 12px #40277520;
+}
+.cards button[aria-pressed="true"] {
+  background: #dcfff4;
+  border-color: white;
+}
+.cards span,
+.cards b {
+  display: block;
+}
+.cards b {
+  font-size: 42px;
+}
+.cards button:disabled b {
+  filter: brightness(0);
+  opacity: 0.45;
+}
+.cards .gold {
+  border-color: #ffc232;
+  background: #fff1ac;
+}
+.gold:after {
+  content: "✨";
+  position: absolute;
+  right: 4px;
+  top: 2px;
+}
+.sleep {
+  width: min(230px, 48vw);
+  margin: 0 auto 56px;
+}
+.rest .sleep {
+  transform: rotate(-25deg);
+}
+.rest input {
+  width: 120px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cards span {
+    animation: turn 0.32s ease-out;
+  }
+  .gold:after {
+    animation: flash 1.2s infinite alternate;
+  }
+}
+@keyframes turn {
+  from {
+    transform: rotateY(90deg);
+  }
+}
+@keyframes flash {
+  to {
+    opacity: 0.35;
+    scale: 1.2;
+  }
+}

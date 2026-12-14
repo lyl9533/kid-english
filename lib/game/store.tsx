@@ -125,9 +125,10 @@ export function GameProvider({
     }
   }, [ready, state.save, writer]);
 
-  if (!ready) return null;
+  // Render the welcome screen in the static HTML. Remount navigation after loading a local profile.
   return (
     <GameContext.Provider
+      key={ready ? "loaded" : "initial"}
       value={{
         ...state,
         dispatch,

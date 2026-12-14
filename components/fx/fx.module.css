@@ -5,7 +5,11 @@
   pointer-events: none;
 }
 
-.orb, .ring, .spark, .damage, .combo {
+.orb,
+.ring,
+.spark,
+.damage,
+.combo {
   position: absolute;
   pointer-events: none;
   translate: -50% -50%;
@@ -14,7 +18,8 @@
   font-weight: 700;
 }
 
-.orb, .ring {
+.orb,
+.ring {
   width: 52px;
   aspect-ratio: 1;
   display: grid;
@@ -23,27 +28,55 @@
   background: var(--sun);
   color: white;
   font-size: 36px;
-  box-shadow: 0 0 12px 5px white, 0 0 28px 10px var(--sun);
+  box-shadow:
+    0 0 12px 5px white,
+    0 0 28px 10px var(--sun);
 }
 
-.question { background: var(--purple); box-shadow: 0 0 20px 6px #b977ff; }
-.ring { border: 5px solid white; background: transparent; animation: ring .36s ease-out both; }
-@keyframes ring { to { transform: scale(3); opacity: 0; } }
+.question {
+  background: var(--purple);
+  box-shadow: 0 0 20px 6px #b977ff;
+}
+.ring {
+  border: 5px solid white;
+  background: transparent;
+  animation: ring 0.36s ease-out both;
+}
+@keyframes ring {
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
 
 .spark {
   color: var(--sun);
-  text-shadow: 0 0 4px white, 0 0 12px #ffd767;
-  animation: burst .85s ease-out both;
+  text-shadow:
+    0 0 4px white,
+    0 0 12px #ffd767;
+  animation: burst 0.85s ease-out both;
 }
 
-.spark:nth-child(even) { color: white; }
+.spark:nth-child(even) {
+  color: white;
+}
 @keyframes burst {
-  from { opacity: 0; transform: scale(.3); }
-  30% { opacity: 1; }
-  to { left: calc(50% + var(--dx)); top: calc(50% + var(--dy)); transform: rotate(160deg); opacity: 0; }
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(var(--dx) * 8), calc(var(--dy) * 8))
+      rotate(160deg);
+    opacity: 0;
+  }
 }
 
-.damage, .combo {
+.damage,
+.combo {
   z-index: 4;
   color: white;
   white-space: nowrap;
@@ -54,12 +87,24 @@
   animation: bounce 1.05s ease-out both;
 }
 
-.gold { color: var(--sun); font-size: clamp(56px, 6vw, 86px); }
+.gold {
+  color: var(--sun);
+  font-size: clamp(56px, 6vw, 86px);
+}
 @keyframes bounce {
-  from { transform: scale(.3); }
-  30% { transform: scale(1.15) translateY(-45px); }
-  48% { transform: translateY(-30px); }
-  to { transform: translateY(-100px); opacity: 0; }
+  from {
+    transform: scale(0.3);
+  }
+  30% {
+    transform: scale(1.15) translateY(-45px);
+  }
+  48% {
+    transform: translateY(-30px);
+  }
+  to {
+    transform: translateY(-100px);
+    opacity: 0;
+  }
 }
 
 .combo {
@@ -70,14 +115,39 @@
 }
 
 @keyframes badge {
-  from { transform: scale(.2) rotate(-35deg); }
-  23% { transform: scale(1.12) rotate(4deg); }
-  40%, 82% { transform: rotate(-7deg); }
-  to { opacity: 0; transform: rotate(-7deg); }
+  from {
+    transform: scale(0.2) rotate(-35deg);
+  }
+  23% {
+    transform: scale(1.12) rotate(4deg);
+  }
+  40%,
+  82% {
+    transform: rotate(-7deg);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(-7deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .damage, .combo, .ring, .spark { animation-name: fade; }
-  .spark { left: calc(50% + var(--dx) / 2); top: calc(50% + var(--dy) / 2); }
+  .damage,
+  .combo,
+  .ring,
+  .spark {
+    animation-name: fade;
+  }
+  .spark {
+    left: calc(50% + var(--dx) / 2);
+    top: calc(50% + var(--dy) / 2);
+  }
 }
-@keyframes fade { from { opacity: .95; } to { opacity: 0; } }
+@keyframes fade {
+  from {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+  }
+}
